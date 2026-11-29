@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Executive Project &amp; Use of Funds Memorandum — EcoResort La Porcada</title>
+
+  <!-- Tipografías institucionales: Cormorant Garamond (editorial/banca privada), Inter (lectura ejecutiva) y JetBrains Mono (cifras) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            navy: {
+              950: '#060F1E',
+              900: '#0B1D3A',
+              800: '#132A4F',
+              700: '#1E3A68',
+            },
+            gold: {
+              600: '#9E772C',
+              500: '#C59B43',
+              200: '#EAD8AE',
+              100: '#F7EFE0',
+            },
+            slateink: {
+              700: '#1E293B',
+              600: '#334155',
+              500: '#64748B',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Estilo base de lienzo bancario */
+    body {
+      background-color: #E8ECF2;
+      color: #1E293B;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Hoja A4 con sombra editorial en pantalla */
+    .document-sheet {
+      max-width: 210mm;
+      margin: 0 auto;
+      background-color: #FFFFFF;
+      box-shadow: 0 22px 50px -12px rgba(6, 15, 30, 0.18), 0 4px 16px -2px rgba(6, 15, 30, 0.06);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Campos editables en modo pantalla: resaltado dorado sutil y accesible */
+    [contenteditable="true"] {
+      background-color: rgba(247, 239, 224, 0.85);
+      border-bottom: 1px dashed #9E772C;
+      border-radius: 3px;
+      padding: 0 4px;
+      transition: background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    [contenteditable="true"]:hover {
+      background-color: #F3E5C8;
+    }
+
+    [contenteditable="true"]:focus {
+      outline: none;
+      background-color: #FFFDF8;
+      box-shadow: 0 0 0 2px rgba(197, 155, 67, 0.45);
+      border-bottom-style: solid;
+    }
+
+    /* Reglas estrictas para impresión / exportación a PDF (formato A4 impecable) */
+    @page {
+      size: A4 portrait;
+      margin: 11mm 12mm;
+    }
+
+    @media print {
+      body {
+        background-color: #FFFFFF !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .document-sheet {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+      }
+
+      /* Limpiar marcas de edición para que el PDF parezca un documento oficial impreso */
+      [contenteditable="true"] {
+        background-color: transparent !important;
+        border-bottom: none !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+      }
+
+      .avoid-break {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="py-5 px-3 sm:py-8 sm:px-6">
+
+  <!-- BARRA SUPERIOR DE HERRAMIENTAS DE EDICIÓN Y EXPORTACIÓN (OCULTA AL IMPRIMIR) -->
+  <div class="no-print max-w-[210mm] mx-auto mb-4 bg-navy-900 text-white rounded-xl px-4 py-3.5 shadow-lg border border-navy-700/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+    <div>
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-2 h-2 rounded-full bg-gold-500 animate-pulse"></span>
+        <span id="modeBadgeText" class="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-500">
+          Modo Edición &amp; Exportación Bancaria
+        </span>
+      </div>
+      <p id="modeHelperText" class="text-xs text-slate-300 mt-1 leading-relaxed">
+        Haz clic sobre cualquier campo sombreado (<span id="editableHintInline" class="underline decoration-dotted text-gold-200">texto editable</span>) para completar los importes y datos societarios exactos antes de exportar a PDF.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end shrink-0">
+      <button id="langToggleBtn" type="button" onclick="toggleLanguage()" aria-label="Cambiar idioma entre Español e Inglés" class="px-3 py-2 text-xs font-semibold bg-navy-950 hover:bg-navy-800 text-gold-500 rounded-lg border border-gold-600/60 transition flex items-center gap-1.5 cursor-pointer">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+        </svg>
+        <span id="langToggleLabel">ES / EN</span>
+      </button>
+
+      <button id="recalcBtn" type="button" onclick="recalculateTranches(false)" class="px-3.5 py-2 text-xs font-medium bg-navy-800 hover:bg-navy-700 text-slate-200 rounded-lg border border-navy-700 transition cursor-pointer">
+        Recalcular Tramos
+      </button>
+
+      <button id="printBtn" type="button" onclick="window.print()" class="px-4 py-2 text-xs font-semibold bg-gold-600 hover:bg-gold-500 text-white rounded-lg shadow transition flex items-center gap-2 cursor-pointer">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+        </svg>
+        <span id="printBtnLabel">Imprimir / Guardar PDF</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- NOTIFICACIÓN INTERNA DISCRETA -->
+  <div id="toastNotification" class="no-print hidden max-w-[210mm] mx-auto mb-4 bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs px-4 py-2.5 rounded-lg flex items-center justify-between shadow-sm">
+    <span id="toastMessage" class="font-medium">Totales actualizados correctamente.</span>
+    <button id="closeToastBtn" type="button" onclick="document.getElementById('toastNotification').classList.add('hidden')" class="text-emerald-700 hover:text-emerald-900 font-semibold ml-4 cursor-pointer">
+      Cerrar
+    </button>
+  </div>
+
+  <!-- HOJA DEL DOCUMENTO INSTITUCIONAL -->
+  <main class="document-sheet rounded-xl sm:rounded-2xl border border-slate-200/90">
+    <!-- Filete decorativo superior de banca privada -->
+    <div class="h-1.5 w-full bg-gradient-to-r from-navy-900 via-gold-600 to-navy-900"></div>
+
+    <div class="p-6 sm:p-11">
+      <!-- 1. CABECERA INSTITUCIONAL & IDENTIFICACIÓN DE LA OPERACIÓN -->
+      <header class="border-b-2 border-navy-900 pb-6 mb-7">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 pb-2.5 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-1.5 h-1.5 rounded-full bg-gold-600"></span>
+            <span id="confidentialBanner" class="text-[10.5px] font-semibold tracking-[0.18em] uppercase text-gold-600">
+              Confidential — Private Banking &amp; Compliance Documentation
+            </span>
+          </div>
+          <span class="text-[11px] font-medium text-slateink-500">
+            <span id="refLabelText">Ref. Dossier:</span>
+            <span contenteditable="true" class="font-mono font-semibold text-slateink-700">LP-PAN-2026-UOF01</span>
+            <span class="mx-1.5 text-slate-300">|</span>
+            <span id="dateLabelText">Fecha:</span>
+            <span contenteditable="true" data-i18n-field="dateDefault" class="font-semibold text-slateink-700">Noviembre 2026</span>
+          </span>
+        </div>
+
+        <!-- Bloque Institucional con Logotipo Oficial EcoResort La Porcada -->
+        <div class="flex flex-col sm:flex-row items-center sm:items-center gap-5 sm:gap-7">
+          <div class="shrink-0 flex items-center justify-center rounded-xl bg-[#FDFBF7] border border-gold-200/80 px-4 py-3 shadow-sm">
+            <img
+              src="images/ecoresort.png"
+              alt="EcoResort La Porcada — Emblema Oficial"
+              class="h-24 sm:h-28 w-auto object-contain select-none"
+              data-fallback-step="0"
+              onerror="handleLogoFallback(this)"
+            />
+          </div>
+
+          <div class="text-center sm:text-left flex-1">
+            <h1 id="docTitle" class="font-serif text-2xl sm:text-[30px] font-bold text-navy-900 leading-tight tracking-tight">
+              EXECUTIVE PROJECT &amp; USE OF FUNDS MEMORANDUM
+            </h1>
+            <p id="docSubtitle" class="font-serif italic text-base sm:text-[19px] text-slateink-600 mt-1">
+              EcoResort La Porcada — Golfo de Chiriquí, República de Panamá
+            </p>
+            <p id="docPurposeText" class="text-xs text-slateink-600 mt-2.5 leading-relaxed">
+              Propósito del documento: Acreditación del destino de fondos (<span class="italic">Purpose of Payment / Capital Deployment</span>) para transferencia de capital propio desde J.P. Morgan Private Bank hacia vehículo corporativo de inversión en la República de Panamá.
+            </p>
+          </div>
+        </div>
+
+        <!-- Tabla de Metadatos Clave -->
+        <div class="mt-5 overflow-hidden rounded-lg border border-slate-200">
+          <table class="w-full text-left border-collapse text-xs">
+            <tbody class="divide-y divide-slate-200">
+              <tr class="bg-slate-50/80">
+                <th id="metaSponsorLabel" class="py-2.5 px-3.5 font-semibold text-navy-900 w-1/3 border-r border-slate-200">Promotor / Sociedad Matriz (EE. UU.)</th>
+                <td class="py-2.5 px-3.5 text-slateink-700">
+                  <span contenteditable="true" data-i18n-field="usParentPlaceholder" class="font-medium">[Razón Social Sociedad Matriz EE. UU., LLC / Inc.]</span> — <span id="metaSponsorSuffix">Titular de los fondos</span>
+                </td>
+              </tr>
+              <tr>
+                <th id="metaOriginBankLabel" class="py-2.5 px-3.5 font-semibold text-navy-900 border-r border-slate-200">Entidad Origen de Fondos</th>
+                <td class="py-2.5 px-3.5 text-slateink-700">
+                  <span id="metaOriginBankValue" class="font-medium">J.P. Morgan Private Bank (EE. UU.)</span> — <span id="metaAccountPrefix">Cuenta N.º</span> <span contenteditable="true" class="font-mono text-[11px]">[XXXX-XXXX-XXXX]</span>
+                </td>
+              </tr>
+              <tr class="bg-slate-50/80">
+                <th id="metaSpvLabel" class="py-2.5 px-3.5 font-semibold text-navy-900 border-r border-slate-200">SPV Adquirente en Panamá</th>
+                <td class="py-2.5 px-3.5 text-slateink-700">
+                  <strong class="text-navy-900">Takyma Investment Pioneer</strong> <span contenteditable="true" data-i18n-field="spvStatusPlaceholder" class="text-slateink-500">(Sociedad Vehículo en Panamá — en constitución / constituida)</span>
+                </td>
+              </tr>
+              <tr>
+                <th id="metaIntermediaryLabel" class="py-2.5 px-3.5 font-semibold text-navy-900 border-r border-slate-200">Intermediario / Mandatario de Compra</th>
+                <td class="py-2.5 px-3.5 text-slateink-700">
+                  <strong class="text-navy-900">Propfastinvest Group Ltd</strong> <span id="metaIntermediaryDesc">(Londres, Reino Unido) — Mandatario de la matriz EE. UU. en la negociación con la propiedad actual</span>
+                </td>
+              </tr>
+              <tr class="bg-slate-50/80">
+                <th id="metaAssetLabel" class="py-2.5 px-3.5 font-semibold text-navy-900 border-r border-slate-200">Activo Objeto de Adquisición</th>
+                <td id="metaAssetValue" class="py-2.5 px-3.5 text-slateink-700">
+                  Isla La Porcada (Golfo de Chiriquí, Panamá) — <strong>347 Hectáreas</strong> a adquirir en propiedad plena (<span class="italic">Fee Simple</span>)
+                </td>
+              </tr>
+              <tr>
+                <th id="metaNatureLabel" class="py-2.5 px-3.5 font-semibold text-navy-900 border-r border-slate-200">Naturaleza de la Operación</th>
+                <td id="metaNatureValue" class="py-2.5 px-3.5 text-slateink-700">
+                  Adquisición de suelo insular vía SPV (<span class="italic">SPA / Escrow</span>) y despliegue de capital propio por tramos (<span class="italic">CAPEX</span>) para Fase 1
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </header>
+
+      <!-- 2. SECCIÓN I — FICHA EJECUTIVA DEL PROYECTO -->
+      <section class="mb-7 avoid-break">
+        <div class="flex items-center gap-2.5 mb-2.5">
+          <span id="sec1Eyebrow" class="text-[11px] font-bold uppercase tracking-[0.16em] text-gold-600">Sección I</span>
+          <div class="h-px bg-slate-200 flex-1"></div>
+        </div>
+        <h2 id="sec1Heading" class="font-serif text-[22px] font-bold text-navy-900 mb-3">
+          Ficha Ejecutiva de la Operación y del Proyecto
+        </h2>
+
+        <p id="sec1SummaryPara" class="text-xs sm:text-[13px] leading-relaxed text-slateink-700 mb-4 text-justify">
+          La presente operación tiene por objeto la <strong>adquisición y desarrollo integral de Isla La Porcada</strong>, una isla privada de <strong>347 hectáreas</strong> ubicada en el Golfo de Chiriquí, Pacífico de la República de Panamá, para la ejecución del complejo turístico-residencial de baja densidad y club privado sostenible <strong>EcoResort La Porcada</strong>. La compraventa del activo inmobiliario se instrumenta mediante la constitución de la sociedad vehículo panameña <strong>Takyma Investment Pioneer</strong> (participada/controlada por la sociedad matriz estadounidense), contando con <strong>Propfastinvest Group Ltd</strong> (con sede en Londres, Reino Unido) como intermediario y mandatario autorizado en la negociación directa con los actuales propietarios de la isla.
+        </p>
+
+        <!-- Pilares Operativos y de Autosuficiencia -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="p-3.5 rounded-lg border border-slate-200 border-l-2 border-l-navy-900 bg-slate-50/60">
+            <h3 id="pillar1Title" class="text-xs font-bold uppercase tracking-wider text-navy-900 mb-1.5">
+              1. Autosuficiencia Hídrica y Alimentaria
+            </h3>
+            <p id="pillar1Desc" class="text-xs leading-relaxed text-slateink-600">
+              Abastecimiento autónomo respaldado por fuente natural de agua dulce (manantial propio en la isla), producción agropecuaria interna con hato ganadero de 300 cabezas, huerta orgánica y pesca artesanal controlada en aguas adyacentes, reduciendo la dependencia logística externa.
+            </p>
+          </div>
+
+          <div class="p-3.5 rounded-lg border border-slate-200 border-l-2 border-l-navy-900 bg-slate-50/60">
+            <h3 id="pillar2Title" class="text-xs font-bold uppercase tracking-wider text-navy-900 mb-1.5">
+              2. Energía Limpia e Ingeniería Sísmica
+            </h3>
+            <p id="pillar2Desc" class="text-xs leading-relaxed text-slateink-600">
+              Microred energética híbrida (generación solar fotovoltaica, apoyo eólico y almacenamiento en baterías BESS) combinada con construcción modular ligera de alta resistencia sísmica (madera contralaminada CLT, acero galvanizado y recubrimientos epóxicos marinos).
+            </p>
+          </div>
+
+          <div class="p-3.5 rounded-lg border border-slate-200 border-l-2 border-l-navy-900 bg-slate-50/60">
+            <h3 id="pillar3Title" class="text-xs font-bold uppercase tracking-wider text-navy-900 mb-1.5">
+              3. Longevidad &amp; Entorno Ejecutivo Privado
+            </h3>
+            <p id="pillar3Desc" class="text-xs leading-relaxed text-slateink-600">
+              Infraestructura dedicada a medicina preventiva, bienestar integral y centro de negocios reservado exclusivamente a socios, equipado con conectividad satelital y fibra redundante, seguridad integral y logística marítima y aérea dedicada.
+            </p>
+          </div>
+
+          <div class="p-3.5 rounded-lg border border-slate-200 border-l-2 border-l-navy-900 bg-slate-50/60">
+            <h3 id="pillar4Title" class="text-xs font-bold uppercase tracking-wider text-navy-900 mb-1.5">
+              4. Modelo de Negocio Mixto (Club + Residencial)
+            </h3>
+            <p id="pillar4Desc" class="text-xs leading-relaxed text-slateink-600">
+              Esquema basado en membresías privadas de acceso (cuota de admisión y cuota anual de mantenimiento para cobertura estructural de CAPEX y OPEX) complementado con un inventario acotado de villas residenciales fundacionales de baja huella ambiental.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. SECCIÓN II — RESUMEN FINANCIERO Y USO DE FONDOS -->
+      <section class="mb-7 avoid-break">
+        <div class="flex items-center gap-2.5 mb-2.5">
+          <span id="sec2Eyebrow" class="text-[11px] font-bold uppercase tracking-[0.16em] text-gold-600">Sección II</span>
+          <div class="h-px bg-slate-200 flex-1"></div>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 mb-3.5">
+          <h2 id="sec2Heading" class="font-serif text-[22px] font-bold text-navy-900">
+            Resumen Financiero y Calendario de Uso de Fondos
+          </h2>
+          <span id="sec2Subnote" class="text-[11px] font-medium text-slateink-500">Extracto Ejecutivo — Modelo Capítulo 03 (ROE Ampliada)</span>
+        </div>
+
+        <!-- KPIs Financieros Indicativos -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+          <div class="p-3.5 rounded-lg border border-navy-900 bg-navy-900 text-white shadow-sm">
+            <div id="kpiCapexLabel" class="text-[10px] font-medium uppercase tracking-wider text-slate-300">CAPEX Total Programado</div>
+            <div class="font-mono text-base sm:text-[17px] font-bold text-white mt-1" id="kpiCapexDisplay">$739,000,000</div>
+            <div id="kpiCapexSub" class="text-[10px] text-gold-500 mt-1">USD 739 MM · Autofinanciado</div>
+          </div>
+
+          <div class="p-3.5 rounded-lg border border-slate-200 bg-white">
+            <div id="kpiVillasLabel" class="text-[10px] font-medium uppercase tracking-wider text-slateink-500">50 Villas en la Orilla</div>
+            <div class="font-mono text-base sm:text-[17px] font-bold text-navy-900 mt-1" id="kpiVillasDisplay">$1,250,000,000</div>
+            <div id="kpiVillasSub" class="text-[10px] text-emerald-700 font-medium mt-1">$25 MM/u · Lista de espera activa</div>
+          </div>
+
+          <div class="p-3.5 rounded-lg border border-slate-200 bg-white">
+            <div id="kpiMembershipsLabel" class="text-[10px] font-medium uppercase tracking-wider text-slateink-500">Ingresos Membresías</div>
+            <div class="font-mono text-base sm:text-[17px] font-bold text-navy-900 mt-1" id="kpiMembershipsDisplay">$1,250,000,000</div>
+            <div id="kpiMembershipsSub" class="text-[10px] text-slateink-500 mt-1">USD 1.250 MM · Club privado</div>
+          </div>
+
+          <div class="p-3.5 rounded-lg border border-slate-200 bg-slate-50/70">
+            <div id="kpiGrossLabel" class="text-[10px] font-medium uppercase tracking-wider text-slateink-500">Ingresos Brutos Combinados</div>
+            <div class="font-mono text-base sm:text-[17px] font-bold text-navy-900 mt-1" id="kpiGrossRevenueDisplay">$2,500,000,000</div>
+            <div class="text-[10px] text-slateink-500 mt-1">
+              <span id="kpiCoveragePrefix">Cobertura bruta vs. CAPEX:</span>
+              <span id="kpiCoverageDisplay" class="font-mono font-bold text-navy-900">3.38x</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cuadro Editable de Pipeline Comercial y Cobertura de CAPEX -->
+        <div class="mb-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-2">
+            <h3 id="pipelineHeading" class="text-xs font-bold uppercase tracking-wider text-navy-900">
+              Pipeline Comercial, Generación de Caja y Cobertura de CAPEX
+            </h3>
+            <span id="pipelineHelper" class="no-print text-[11px] text-slateink-500">Cifras editables en USD · Recálculo automático</span>
+          </div>
+          <div class="overflow-x-auto rounded-lg border border-slate-200">
+            <table class="w-full text-left border-collapse text-xs" id="pipelineTable">
+              <thead>
+                <tr class="bg-slate-100 text-navy-900 text-[10.5px] uppercase tracking-wider border-b border-slate-200">
+                  <th id="thPipelineSource" class="py-2.5 px-3 font-semibold">Fuente de Ingresos / Pipeline</th>
+                  <th id="thPipelineStructure" class="py-2.5 px-3 font-semibold">Estructura / Estado Comercial</th>
+                  <th id="thPipelineRevenue" class="py-2.5 px-3 font-semibold text-right">Ingresos Brutos (USD)</th>
+                  <th id="thPipelinePct" class="py-2.5 px-3 font-semibold text-right">% Ingresos</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-slateink-700">
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold text-navy-900">
+                    <span id="rowVillasPrefix">Venta de</span>
+                    <span contenteditable="true" id="villasCountInput" class="pipeline-count font-mono" onblur="syncVillasSubtotal()">50</span>
+                    <span id="rowVillasSuffix">Villas en la Orilla</span>
+                  </td>
+                  <td class="py-2.5 px-3">
+                    <span id="rowVillasDescPrefix">Precio unitario indicativo de</span>
+                    <strong>USD <span contenteditable="true" id="villasUnitPriceInput" class="pipeline-unit-price font-mono" onblur="syncVillasSubtotal()">25,000,000</span></strong>
+                    <span id="rowVillasDescSuffix">($25 MM) · <strong>Lista de espera activa</strong> de interesados/compradores</span>
+                  </td>
+                  <td class="py-2.5 px-3 text-right font-mono font-semibold text-navy-900 whitespace-nowrap">
+                    $<span contenteditable="true" id="villasTotalInput" class="revenue-amount" onblur="recalculateTranches(true)">1,250,000,000</span>
+                  </td>
+                  <td class="py-2.5 px-3 text-right font-mono text-slateink-500 revenue-pct">50.0%</td>
+                </tr>
+                <tr class="bg-slate-50/60">
+                  <td id="rowMembershipsTitle" class="py-2.5 px-3 font-semibold text-navy-900">
+                    Programa de Membresías del Club
+                  </td>
+                  <td class="py-2.5 px-3">
+                    <span id="rowMembershipsDescPrefix">Cuotas/aportaciones de membresía</span> (<span contenteditable="true" data-i18n-field="membershipTermsPlaceholder">tramos de admisión / acceso exclusivo</span>) <span id="rowMembershipsDescSuffix">destinadas a capitalizar desarrollo y sostenibilidad operativa</span>
+                  </td>
+                  <td class="py-2.5 px-3 text-right font-mono font-semibold text-navy-900 whitespace-nowrap">
+                    $<span contenteditable="true" class="revenue-amount" onblur="recalculateTranches(true)">1,250,000,000</span>
+                  </td>
+                  <td class="py-2.5 px-3 text-right font-mono text-slateink-500 revenue-pct">50.0%</td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr class="bg-slate-50 font-semibold text-navy-900 border-t border-slate-300">
+                  <td id="totalRevenueLabel" colspan="2" class="py-2.5 px-3 text-right text-[11px] uppercase tracking-wider">
+                    Total Ingresos Brutos Proyectados (Villas + Membresías)
+                  </td>
+                  <td class="py-2.5 px-3 text-right font-mono whitespace-nowrap" id="totalRevenueDisplay">$2,500,000,000</td>
+                  <td class="py-2.5 px-3 text-right font-mono text-xs" id="totalRevenuePctDisplay">100.0%</td>
+                </tr>
+                <tr class="bg-gold-100/80 font-bold text-navy-900 border-t border-slate-300">
+                  <td colspan="2" class="py-2.5 px-3 text-right text-[11px] uppercase tracking-wider">
+                    <span id="grossSurplusLabelPrefix">Excedente Bruto Indicativo sobre CAPEX Programado</span> (<span id="capexRefLabel" class="font-mono">$739,000,000</span>)
+                  </td>
+                  <td class="py-2.5 px-3 text-right font-mono whitespace-nowrap text-emerald-900" id="grossSurplusDisplay">$1,761,000,000</td>
+                  <td class="py-2.5 px-3 text-right font-mono text-xs text-emerald-900 whitespace-nowrap" id="coverageRatioDisplay">3.38x CAPEX</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tabla Editable de Desembolsos por Tramos (Use of Funds) -->
+        <p id="tranchesIntroPara" class="text-xs text-slateink-600 mb-2.5 leading-relaxed">
+          <strong>Desglose de Despliegue de Capital (<span class="italic">Use of Funds / Tranches</span> — Total CAPEX USD 739 MM):</strong> Las transferencias desde J.P. Morgan Private Bank hacia la cuenta del proyecto en Panamá se ejecutarán por hitos verificables contra certificaciones técnicas y contratos de obra:
+        </p>
+
+        <div class="overflow-x-auto rounded-lg border border-slate-200 mb-3.5">
+          <table class="w-full text-left border-collapse text-xs" id="tranchesTable">
+            <thead>
+              <tr class="bg-navy-900 text-white text-[10.5px] uppercase tracking-wider">
+                <th id="thTranchePhase" class="py-2.5 px-3 font-semibold">Tramo / Fase</th>
+                <th id="thTranchePurpose" class="py-2.5 px-3 font-semibold">Destino Específico de los Fondos</th>
+                <th id="thTrancheWindow" class="py-2.5 px-3 font-semibold text-center">Ventana Estimada</th>
+                <th id="thTrancheAmount" class="py-2.5 px-3 font-semibold text-right">Importe (USD)</th>
+                <th id="thTranchePct" class="py-2.5 px-3 font-semibold text-right">% Total</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 text-slateink-700">
+              <tr>
+                <td class="py-2.5 px-3 font-semibold text-navy-900 align-top">
+                  <span id="tranche1Title">Tramo 1</span><br><span id="tranche1Sub" class="text-[10px] font-semibold text-gold-600 uppercase">Adquisición &amp; Cierre</span>
+                </td>
+                <td id="tranche1Desc" class="py-2.5 px-3 align-top leading-relaxed">
+                  <strong>Adquisición de las 347 ha y Constitución SPV:</strong> Desembolso de compraventa (<span class="italic">SPA / Escrow</span>) a favor de los propietarios actuales para titularidad a nombre de <strong>Takyma Investment Pioneer</strong>, honorarios contractuales de intermediación (<strong>Propfastinvest Group Ltd</strong>), gastos registrales, permisos iniciales e ingeniería de detalle.
+                </td>
+                <td class="py-2.5 px-3 text-center align-top whitespace-nowrap">
+                  <span contenteditable="true" class="font-medium">Q4 2026 – Q1 2027</span>
+                </td>
+                <td class="py-2.5 px-3 text-right font-mono font-semibold text-navy-900 align-top whitespace-nowrap">
+                  $<span contenteditable="true" class="tranche-amount" onblur="recalculateTranches(true)">55,000,000</span>
+                </td>
+                <td class="py-2.5 px-3 text-right font-mono text-slateink-500 align-top tranche-pct">7.4%</td>
+              </tr>
+              <tr class="bg-slate-50/60">
+                <td class="py-2.5 px-3 font-semibold text-navy-900 align-top">
+                  <span id="tranche2Title">Tramo 2</span><br><span id="tranche2Sub" class="text-[10px] font-normal text-slateink-500 uppercase">Infraestructura Base</span>
+                </td>
+                <td id="tranche2Desc" class="py-2.5 px-3 align-top leading-relaxed">
+                  <strong>Infraestructura Crítica y Autosuficiencia:</strong> Microred híbrida (FV + eólica + BESS), planta de potabilización y captación de manantial, muelle/marina de servicio, vialidad interna e instalaciones agropecuarias.
+                </td>
+                <td class="py-2.5 px-3 text-center align-top whitespace-nowrap">
+                  <span contenteditable="true" class="font-medium">Q2 2027 – Q4 2027</span>
+                </td>
+                <td class="py-2.5 px-3 text-right font-mono font-semibold text-navy-900 align-top whitespace-nowrap">
+                  $<span contenteditable="true" class="tranche-amount" onblur="recalculateTranches(true)">220,000,000</span>
+                </td>
+                <td class="py-2.5 px-3 text-right font-mono text-slateink-500 align-top tranche-pct">29.8%</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold text-navy-900 align-top">
+                  <span id="tranche3Title">Tramo 3</span><br><span id="tranche3Sub" class="text-[10px] font-normal text-slateink-500 uppercase">Edificación Fase 1</span>
+                </td>
+                <td id="tranche3Desc" class="py-2.5 px-3 align-top leading-relaxed">
+                  <strong>Club Privado, Longevidad y 50 Villas en la Orilla:</strong> Fabricación e instalación modular CLT/acero, centro de longevidad y bienestar, instalaciones ejecutivas, equipamiento FF&amp;E y construcción de las 50 villas en la orilla ($25 MM/u · lista de espera).
+                </td>
+                <td class="py-2.5 px-3 text-center align-top whitespace-nowrap">
+                  <span contenteditable="true" class="font-medium">2028 – 2029</span>
+                </td>
+                <td class="py-2.5 px-3 text-right font-mono font-semibold text-navy-900 align-top whitespace-nowrap">
+                  $<span contenteditable="true" class="tranche-amount" onblur="recalculateTranches(true)">401,000,000</span>
+                </td>
+                <td class="py-2.5 px-3 text-right font-mono text-slateink-500 align-top tranche-pct">54.3%</td>
+              </tr>
+              <tr class="bg-slate-50/60">
+                <td class="py-2.5 px-3 font-semibold text-navy-900 align-top">
+                  <span id="tranche4Title">Reserva</span><br><span id="tranche4Sub" class="text-[10px] font-normal text-slateink-500 uppercase">Contingencia</span>
+                </td>
+                <td id="tranche4Desc" class="py-2.5 px-3 align-top leading-relaxed">
+                  <strong>Contingencia Técnica y Capital de Trabajo Inicial:</strong> Fondo de reserva para desviaciones de obra insular, seguros de construcción y puesta en marcha operativa (<span class="italic">pre-opening OPEX</span>).
+                </td>
+                <td class="py-2.5 px-3 text-center align-top whitespace-nowrap">
+                  <span contenteditable="true" class="font-medium">2026 – 2029</span>
+                </td>
+                <td class="py-2.5 px-3 text-right font-mono font-semibold text-navy-900 align-top whitespace-nowrap">
+                  $<span contenteditable="true" class="tranche-amount" onblur="recalculateTranches(true)">63,000,000</span>
+                </td>
+                <td class="py-2.5 px-3 text-right font-mono text-slateink-500 align-top tranche-pct">8.5%</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr class="bg-gold-100/90 border-t-2 border-navy-900 font-bold text-navy-900">
+                <td id="tranchesTotalLabel" colspan="3" class="py-2.5 px-3 text-right uppercase text-[11px] tracking-wider">
+                  Total CAPEX Programado del Proyecto (USD)
+                </td>
+                <td class="py-2.5 px-3 text-right font-mono text-sm whitespace-nowrap" id="tranchesTotalDisplay">
+                  $739,000,000
+                </td>
+                <td class="py-2.5 px-3 text-right font-mono text-xs">100.0%</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <!-- Nota de Cobertura Operativa -->
+        <div id="coverageNoteBox" class="p-3.5 rounded-lg bg-gold-100/55 border-l-4 border-gold-600 text-xs leading-relaxed text-slateink-700">
+          <strong>Nota de Cobertura de CAPEX, Pipeline Comercial y OPEX:</strong> Con un CAPEX programado de <strong>USD 739 MM</strong> frente a <strong>USD 1.250 MM</strong> en ventas proyectadas de 50 villas en la orilla (a USD 25 MM por unidad, con <strong>lista de espera activa</strong>) y <strong>USD 1.250 MM</strong> adicionales por membresías (USD 2.500 MM brutos combinados), el proyecto presenta un amplio colchón bruto frente a la inversión inicial sin requerir deuda bancaria externa. Las cuotas anuales de mantenimiento y la operación autónoma cubren el gasto operativo recurrente (<span class="italic">OPEX</span>) de la isla (personal, energía, seguridad y operaciones agropecuarias), mitigando la estacionalidad.
+        </div>
+      </section>
+
+      <!-- 4. SECCIÓN III — ESTRUCTURA CORPORATIVA, GOBERNANZA Y MARCO REGULATORIO -->
+      <section class="mb-7 avoid-break">
+        <div class="flex items-center gap-2.5 mb-2.5">
+          <span id="sec3Eyebrow" class="text-[11px] font-bold uppercase tracking-[0.16em] text-gold-600">Sección III</span>
+          <div class="h-px bg-slate-200 flex-1"></div>
+        </div>
+        <h2 id="sec3Heading" class="font-serif text-[22px] font-bold text-navy-900 mb-3.5">
+          Arquitectura Societaria, Flujo de Fondos y Gobernanza (EE. UU. · Londres · Panamá)
+        </h2>
+
+        <!-- Diagrama / Flujo Visual con Conectores de Trazabilidad AML/KYC en 4 Nodos -->
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-4 items-stretch">
+          <div class="relative p-3 rounded-lg border border-slate-300 bg-white flex flex-col justify-between">
+            <div>
+              <div id="node1Eyebrow" class="text-[10px] font-bold uppercase tracking-wider text-gold-600">1. Matriz &amp; Origen (EE. UU.)</div>
+              <div class="text-xs font-bold text-navy-900 mt-1" contenteditable="true" data-i18n-field="node1TitlePlaceholder">[Sociedad Matriz EE. UU.]</div>
+            </div>
+            <div id="node1Desc" class="text-[11px] text-slateink-500 mt-1.5 leading-snug">Fondos propios depositados en <strong>J.P. Morgan Private Bank</strong> (UBOs declarados)</div>
+            <span class="hidden sm:flex items-center justify-center w-5 h-5 rounded-full bg-gold-600 text-white text-[10px] font-bold shadow-sm absolute -right-3.5 top-1/2 -translate-y-1/2 z-10">→</span>
+          </div>
+
+          <div class="relative p-3 rounded-lg border border-slate-300 bg-white flex flex-col justify-between">
+            <div>
+              <div id="node2Eyebrow" class="text-[10px] font-bold uppercase tracking-wider text-gold-600">2. Intermediación (Londres)</div>
+              <div class="text-xs font-bold text-navy-900 mt-1">Propfastinvest Group Ltd</div>
+            </div>
+            <div id="node2Desc" class="text-[11px] text-slateink-500 mt-1.5 leading-snug">Mandatario de la matriz EE. UU. en la negociación del SPA con los vendedores actuales</div>
+            <span class="hidden sm:flex items-center justify-center w-5 h-5 rounded-full bg-gold-600 text-white text-[10px] font-bold shadow-sm absolute -right-3.5 top-1/2 -translate-y-1/2 z-10">→</span>
+          </div>
+
+          <div class="relative p-3 rounded-lg border border-slate-300 bg-white flex flex-col justify-between">
+            <div>
+              <div id="node3Eyebrow" class="text-[10px] font-bold uppercase tracking-wider text-gold-600">3. SPV Receptora (Panamá)</div>
+              <div class="text-xs font-bold text-navy-900 mt-1">Takyma Investment Pioneer</div>
+            </div>
+            <div class="text-[11px] text-slateink-500 mt-1.5 leading-snug">
+              <span id="node3RucPrefix">RUC/Folio:</span>
+              <span contenteditable="true" data-i18n-field="node3RucPlaceholder">[En trámite / N.º]</span> ·
+              <span id="node3DescSuffix">Entidad adquirente de las 347 ha y receptora de CAPEX</span>
+            </div>
+            <span class="hidden sm:flex items-center justify-center w-5 h-5 rounded-full bg-gold-600 text-white text-[10px] font-bold shadow-sm absolute -right-3.5 top-1/2 -translate-y-1/2 z-10">→</span>
+          </div>
+
+          <div class="p-3 rounded-lg border border-navy-900 bg-navy-900 text-white flex flex-col justify-between shadow-sm">
+            <div>
+              <div id="node4Eyebrow" class="text-[10px] font-bold uppercase tracking-wider text-gold-500">4. Destino &amp; Escrow</div>
+              <div id="node4Title" class="text-xs font-bold text-white mt-1">Cuenta SPV / Escrow Panamá</div>
+            </div>
+            <div class="text-[11px] text-slate-300 mt-1.5 leading-snug">
+              <span id="node4BankPrefix">Banco:</span>
+              <span contenteditable="true" data-i18n-field="node4BankPlaceholder" class="text-white">[Banco Corresponsal Panamá]</span> ·
+              <span id="node4DescSuffix">Pago SPA vendedor + CAPEX Fase 1</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Delimitación de Roles y Trazabilidad Compliance -->
+        <div class="p-3.5 rounded-lg border border-slate-200 bg-slate-50/80 text-xs leading-relaxed text-slateink-700 space-y-2.5">
+          <p id="flowTracePara">
+            <strong>Delimitación de Roles y Trazabilidad del Flujo de Fondos:</strong> Los fondos parten directamente de la cuenta de la sociedad matriz estadounidense en J.P. Morgan hacia (i) la cuenta de custodia (<span class="italic">Escrow Account</span>) o cuenta corporativa en Panamá de la SPV adquirente <strong>Takyma Investment Pioneer</strong> para liquidar el precio de compraventa (<span class="italic">SPA</span>) directamente a favor de los actuales titulares registrales de las 347 hectáreas, y (ii) el pago documentado de honorarios de intermediación a favor de <strong>Propfastinvest Group Ltd</strong> (Londres, Reino Unido) conforme a su contrato de mandato/intermediación.
+          </p>
+          <p id="governanceAmlPara">
+            <strong>Gobernanza, UBOs y Estándares AML/KYC:</strong> Tanto la sociedad matriz estadounidense como la SPV panameña <strong>Takyma Investment Pioneer</strong> comparten estructura de Beneficiarios Finales (<span class="italic">UBOs</span>) plenamente identificados y verificados ante J.P. Morgan. El desarrollo se ejecuta bajo la normativa turística, marítima y ambiental de la República de Panamá (ATP, MiAMBIENTE, AMP), manteniendo contabilidad auditada, segregación jurídica de actividades reguladas y protocolos internacionales de debida diligencia (<span class="italic">KYC / AML / Source of Wealth</span>) para la admisión de socios del club.
+          </p>
+        </div>
+      </section>
+
+      <!-- 5. SECCIÓN IV — CHECKLIST DE RESPALDO DOCUMENTAL ADJUNTO -->
+      <section class="avoid-break">
+        <div class="flex items-center gap-2.5 mb-2.5">
+          <span id="sec4Eyebrow" class="text-[11px] font-bold uppercase tracking-[0.16em] text-gold-600">Sección IV</span>
+          <div class="h-px bg-slate-200 flex-1"></div>
+        </div>
+        <h2 id="sec4Heading" class="font-serif text-[22px] font-bold text-navy-900 mb-2">
+          Índice de Respaldo Documental Adjunto (<span class="italic">Compliance Annexes</span>)
+        </h2>
+        <p id="sec4IntroPara" class="text-xs text-slateink-600 mb-3">
+          Se adjuntan al presente memorándum los siguientes soportes legales, societarios y transaccionales para verificación del equipo de Banca Privada y Cumplimiento Normativo de J.P. Morgan:
+        </p>
+
+        <div class="rounded-lg border border-slate-200 divide-y divide-slate-200 text-xs">
+          <label class="flex items-start gap-3 p-3 hover:bg-slate-50 cursor-pointer">
+            <input type="checkbox" checked class="mt-0.5 h-4 w-4 rounded border-slate-300 accent-navy-900" />
+            <div id="annex1Text" class="leading-relaxed">
+              <span class="font-semibold text-navy-900">Anexo 1 — Mandato de Intermediación y Registro Corporativo de Propfastinvest Group Ltd:</span>
+              <span class="text-slateink-600"> Contrato de mandato/intermediación suscrito con la sociedad norteamericana, <span class="italic">Certificate of Incorporation</span> en Companies House (Londres, Reino Unido), identificación de directores/UBOs y factura/liquidación de honorarios.</span>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-3 p-3 hover:bg-slate-50 cursor-pointer">
+            <input type="checkbox" checked class="mt-0.5 h-4 w-4 rounded border-slate-300 accent-navy-900" />
+            <div id="annex2Text" class="leading-relaxed">
+              <span class="font-semibold text-navy-900">Anexo 2 — Documentación Societaria y UBOs de Takyma Investment Pioneer (SPV Panamá):</span>
+              <span class="text-slateink-600"> Pacto social / minuta de constitución en Panamá, certificado de vigencia, organigrama de control respecto a la matriz EE. UU., declaración certificada de Beneficiarios Finales (<span class="italic">UBOs</span>) y datos de apertura bancaria en Panamá.</span>
+            </div>
+          </label>
+        </div>
+      </section>
+
+      <!-- PIE DE FIRMA Y DECLARACIÓN -->
+      <footer class="mt-8 pt-5 border-t border-slate-300 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-6 text-xs text-slateink-600 avoid-break">
+        <div class="max-w-md flex items-start gap-3.5">
+          <img
+            src="images/ecoresort.png"
+            alt="EcoResort La Porcada"
+            class="h-12 w-auto object-contain shrink-0 opacity-90 select-none"
+            data-fallback-step="0"
+            onerror="handleLogoFallback(this)"
+          />
+          <p id="footerDeclarationPara" class="text-[11px] leading-relaxed text-slateink-500">
+            <strong>Declaración del Titular:</strong> La información contenida en este memorándum refleja fielmente la estructura operativa, patrimonial y financiera del proyecto EcoResort La Porcada a la fecha de emisión, y se presenta exclusivamente a efectos de debida diligencia bancaria y acreditación de destino de fondos.
+          </p>
+        </div>
+
+        <div class="w-full sm:w-64 pt-6 border-t border-slate-400 text-left">
+          <div class="font-semibold text-navy-900" contenteditable="true" data-i18n-field="signatoryNamePlaceholder">[Nombre y Apellidos del Firmante]</div>
+          <div class="text-[11px] text-slateink-500 mt-0.5" contenteditable="true" data-i18n-field="signatoryRolePlaceholder">Representante Autorizado / Titular</div>
+          <div class="text-[11px] text-slateink-500 mt-0.5" contenteditable="true" data-i18n-field="signatoryEntityPlaceholder">[Sociedad Promotora]</div>
+        </div>
+      </footer>
+    </div>
+  </main>
+
+  <script>
+    // Respaldo progresivo para cargar el logotipo desde images/ecoresort.png, ./images/ecoresort.png o ecoresort.png
+    function handleLogoFallback(imgEl) {
+      if (!imgEl) return;
+      const step = parseInt(imgEl.getAttribute('data-fallback-step') || '0', 10);
+      const candidates = ['./images/ecoresort.png', 'ecoresort.png'];
+      if (step < candidates.length) {
+        imgEl.setAttribute('data-fallback-step', String(step + 1));
+        imgEl.src = candidates[step];
+      } else {
+        imgEl.onerror = null;
+        if (imgEl.parentElement && imgEl.parentElement.children.length === 1) {
+          imgEl.parentElement.style.display = 'none';
+        } else {
+          imgEl.style.display = 'none';
+        }
+      }
+    }
+
+    // Idioma activo del documento ('es' por defecto, alternable a 'en')
+    let currentLang = 'es';
+
+    // Diccionario bilingüe ES / EN para interfaz, encabezados, tablas, notas y notificaciones
+    const i18n = {
+      es: {
+        htmlLang: 'es',
+        toggleLabel: 'ES / EN',
+        toggleAria: 'Cambiar idioma entre Español e Inglés',
+        modeBadge: 'Modo Edición & Exportación Bancaria',
+        modeHelperPrefix: 'Haz clic sobre cualquier campo sombreado (',
+        editableHint: 'texto editable',
+        modeHelperSuffix: ') para completar los importes y datos societarios exactos antes de exportar a PDF.',
+        recalcBtn: 'Recalcular Tramos',
+        printBtn: 'Imprimir / Guardar PDF',
+        closeBtn: 'Cerrar',
+        confidentialBanner: 'Confidential — Private Banking & Compliance Documentation',
+        refLabel: 'Ref. Dossier:',
+        dateLabel: 'Fecha:',
+        docTitle: 'EXECUTIVE PROJECT & USE OF FUNDS MEMORANDUM',
+        docSubtitle: 'EcoResort La Porcada — Golfo de Chiriquí, República de Panamá',
+        docPurpose: 'Propósito del documento: Acreditación del destino de fondos (<span class="italic">Purpose of Payment / Capital Deployment</span>) para transferencia de capital propio desde J.P. Morgan Private Bank hacia vehículo corporativo de inversión en la República de Panamá.',
+        metaSponsorLabel: 'Promotor / Sociedad Matriz (EE. UU.)',
+        metaSponsorSuffix: 'Titular de los fondos',
+        metaOriginBankLabel: 'Entidad Origen de Fondos',
+        metaOriginBankValue: 'J.P. Morgan Private Bank (EE. UU.)',
+        metaAccountPrefix: 'Cuenta N.º',
+        metaSpvLabel: 'SPV Adquirente en Panamá',
+        metaIntermediaryLabel: 'Intermediario / Mandatario de Compra',
+        metaIntermediaryDesc: '(Londres, Reino Unido) — Mandatario de la matriz EE. UU. en la negociación con la propiedad actual',
+        metaAssetLabel: 'Activo Objeto de Adquisición',
+        metaAssetValue: 'Isla La Porcada (Golfo de Chiriquí, Panamá) — <strong>347 Hectáreas</strong> a adquirir en propiedad plena (<span class="italic">Fee Simple</span>)',
+        metaNatureLabel: 'Naturaleza de la Operación',
+        metaNatureValue: 'Adquisición de suelo insular vía SPV (<span class="italic">SPA / Escrow</span>) y despliegue de capital propio por tramos (<span class="italic">CAPEX</span>) para Fase 1',
+        sec1Eyebrow: 'Sección I',
+        sec1Heading: 'Ficha Ejecutiva de la Operación y del Proyecto',
+        sec1SummaryPara: 'La presente operación tiene por objeto la <strong>adquisición y desarrollo integral de Isla La Porcada</strong>, una isla privada de <strong>347 hectáreas</strong> ubicada en el Golfo de Chiriquí, Pacífico de la República de Panamá, para la ejecución del complejo turístico-residencial de baja densidad y club privado sostenible <strong>EcoResort La Porcada</strong>. La compraventa del activo inmobiliario se instrumenta mediante la constitución de la sociedad vehículo panameña <strong>Takyma Investment Pioneer</strong> (participada/controlada por la sociedad matriz estadounidense), contando con <strong>Propfastinvest Group Ltd</strong> (con sede en Londres, Reino Unido) como intermediario y mandatario autorizado en la negociación directa con los actuales propietarios de la isla.',
+        pillar1Title: '1. Autosuficiencia Hídrica y Alimentaria',
+        pillar1Desc: 'Abastecimiento autónomo respaldado por fuente natural de agua dulce (manantial propio en la isla), producción agropecuaria interna con hato ganadero de 300 cabezas, huerta orgánica y pesca artesanal controlada en aguas adyacentes, reduciendo la dependencia logística externa.',
+        pillar2Title: '2. Energía Limpia e Ingeniería Sísmica',
+        pillar2Desc: 'Microred energética híbrida (generación solar fotovoltaica, apoyo eólico y almacenamiento en baterías BESS) combinada con construcción modular ligera de alta resistencia sísmica (madera contralaminada CLT, acero galvanizado y recubrimientos epóxicos marinos).',
+        pillar3Title: '3. Longevidad & Entorno Ejecutivo Privado',
+        pillar3Desc: 'Infraestructura dedicada a medicina preventiva, bienestar integral y centro de negocios reservado exclusivamente a socios, equipado con conectividad satelital y fibra redundante, seguridad integral y logística marítima y aérea dedicada.',
+        pillar4Title: '4. Modelo de Negocio Mixto (Club + Residencial)',
+        pillar4Desc: 'Esquema basado en membresías privadas de acceso (cuota de admisión y cuota anual de mantenimiento para cobertura estructural de CAPEX y OPEX) complementado con un inventario acotado de villas residenciales fundacionales de baja huella ambiental.',
+        sec2Eyebrow: 'Sección II',
+        sec2Heading: 'Resumen Financiero y Calendario de Uso de Fondos',
+        sec2Subnote: 'Extracto Ejecutivo — Modelo Capítulo 03 (ROE Ampliada)',
+        kpiCapexLabel: 'CAPEX Total Programado',
+        kpiCapexSub: 'USD 739 MM · Autofinanciado',
+        kpiVillasLabelSuffix: 'Villas en la Orilla',
+        kpiVillasSub: '$25 MM/u · Lista de espera activa',
+        kpiMembershipsLabel: 'Ingresos Membresías',
+        kpiMembershipsSub: 'USD 1.250 MM · Club privado',
+        kpiGrossLabel: 'Ingresos Brutos Combinados',
+        kpiCoveragePrefix: 'Cobertura bruta vs. CAPEX:',
+        pipelineHeading: 'Pipeline Comercial, Generación de Caja y Cobertura de CAPEX',
+        pipelineHelper: 'Cifras editables en USD · Recálculo automático',
+        thPipelineSource: 'Fuente de Ingresos / Pipeline',
+        thPipelineStructure: 'Estructura / Estado Comercial',
+        thPipelineRevenue: 'Ingresos Brutos (USD)',
+        thPipelinePct: '% Ingresos',
+        rowVillasPrefix: 'Venta de',
+        rowVillasSuffix: 'Villas en la Orilla',
+        rowVillasDescPrefix: 'Precio unitario indicativo de',
+        rowVillasDescSuffix: '($25 MM) · <strong>Lista de espera activa</strong> de interesados/compradores',
+        rowMembershipsTitle: 'Programa de Membresías del Club',
+        rowMembershipsDescPrefix: 'Cuotas/aportaciones de membresía',
+        rowMembershipsDescSuffix: 'destinadas a capitalizar desarrollo y sostenibilidad operativa',
+        totalRevenueLabel: 'Total Ingresos Brutos Proyectados (Villas + Membresías)',
+        grossSurplusLabelPrefix: 'Excedente Bruto Indicativo sobre CAPEX Programado',
+        coverageSuffix: 'CAPEX',
+        tranchesIntroPara: '<strong>Desglose de Despliegue de Capital (<span class="italic">Use of Funds / Tranches</span> — Total CAPEX USD 739 MM):</strong> Las transferencias desde J.P. Morgan Private Bank hacia la cuenta del proyecto en Panamá se ejecutarán por hitos verificables contra certificaciones técnicas y contratos de obra:',
+        thTranchePhase: 'Tramo / Fase',
+        thTranchePurpose: 'Destino Específico de los Fondos',
+        thTrancheWindow: 'Ventana Estimada',
+        thTrancheAmount: 'Importe (USD)',
+        thTranchePct: '% Total',
+        tranche1Title: 'Tramo 1',
+        tranche1Sub: 'Adquisición & Cierre',
+        tranche1Desc: '<strong>Adquisición de las 347 ha y Constitución SPV:</strong> Desembolso de compraventa (<span class="italic">SPA / Escrow</span>) a favor de los propietarios actuales para titularidad a nombre de <strong>Takyma Investment Pioneer</strong>, honorarios contractuales de intermediación (<strong>Propfastinvest Group Ltd</strong>), gastos registrales, permisos iniciales e ingeniería de detalle.',
+        tranche2Title: 'Tramo 2',
+        tranche2Sub: 'Infraestructura Base',
+        tranche2Desc: '<strong>Infraestructura Crítica y Autosuficiencia:</strong> Microred híbrida (FV + eólica + BESS), planta de potabilización y captación de manantial, muelle/marina de servicio, vialidad interna e instalaciones agropecuarias.',
+        tranche3Title: 'Tramo 3',
+        tranche3Sub: 'Edificación Fase 1',
+        tranche3Desc: '<strong>Club Privado, Longevidad y 50 Villas en la Orilla:</strong> Fabricación e instalación modular CLT/acero, centro de longevidad y bienestar, instalaciones ejecutivas, equipamiento FF&amp;E y construcción de las 50 villas en la orilla ($25 MM/u · lista de espera).',
+        tranche4Title: 'Reserva',
+        tranche4Sub: 'Contingencia',
+        tranche4Desc: '<strong>Contingencia Técnica y Capital de Trabajo Inicial:</strong> Fondo de reserva para desviaciones de obra insular, seguros de construcción y puesta en marcha operativa (<span class="italic">pre-opening OPEX</span>).',
+        tranchesTotalLabel: 'Total CAPEX Programado del Proyecto (USD)',
+        coverageNoteBox: '<strong>Nota de Cobertura de CAPEX, Pipeline Comercial y OPEX:</strong> Con un CAPEX programado de <strong>USD 739 MM</strong> frente a <strong>USD 1.250 MM</strong> en ventas proyectadas de 50 villas en la orilla (a USD 25 MM por unidad, con <strong>lista de espera activa</strong>) y <strong>USD 1.250 MM</strong> adicionales por membresías (USD 2.500 MM brutos combinados), el proyecto presenta un amplio colchón bruto frente a la inversión inicial sin requerir deuda bancaria externa. Las cuotas anuales de mantenimiento y la operación autónoma cubren el gasto operativo recurrente (<span class="italic">OPEX</span>) de la isla (personal, energía, seguridad y operaciones agropecuarias), mitigando la estacionalidad.',
+        sec3Eyebrow: 'Sección III',
+        sec3Heading: 'Arquitectura Societaria, Flujo de Fondos y Gobernanza (EE. UU. · Londres · Panamá)',
+        node1Eyebrow: '1. Matriz & Origen (EE. UU.)',
+        node1Desc: 'Fondos propios depositados en <strong>J.P. Morgan Private Bank</strong> (UBOs declarados)',
+        node2Eyebrow: '2. Intermediación (Londres)',
+        node2Desc: 'Mandatario de la matriz EE. UU. en la negociación del SPA con los vendedores actuales',
+        node3Eyebrow: '3. SPV Receptora (Panamá)',
+        node3RucPrefix: 'RUC/Folio:',
+        node3DescSuffix: 'Entidad adquirente de las 347 ha y receptora de CAPEX',
+        node4Eyebrow: '4. Destino & Escrow',
+        node4Title: 'Cuenta SPV / Escrow Panamá',
+        node4BankPrefix: 'Banco:',
+        node4DescSuffix: 'Pago SPA vendedor + CAPEX Fase 1',
+        flowTracePara: '<strong>Delimitación de Roles y Trazabilidad del Flujo de Fondos:</strong> Los fondos parten directamente de la cuenta de la sociedad matriz estadounidense en J.P. Morgan hacia (i) la cuenta de custodia (<span class="italic">Escrow Account</span>) o cuenta corporativa en Panamá de la SPV adquirente <strong>Takyma Investment Pioneer</strong> para liquidar el precio de compraventa (<span class="italic">SPA</span>) directamente a favor de los actuales titulares registrales de las 347 hectáreas, y (ii) el pago documentado de honorarios de intermediación a favor de <strong>Propfastinvest Group Ltd</strong> (Londres, Reino Unido) conforme a su contrato de mandato/intermediación.',
+        governanceAmlPara: '<strong>Gobernanza, UBOs y Estándares AML/KYC:</strong> Tanto la sociedad matriz estadounidense como la SPV panameña <strong>Takyma Investment Pioneer</strong> comparten estructura de Beneficiarios Finales (<span class="italic">UBOs</span>) plenamente identificados y verificados ante J.P. Morgan. El desarrollo se ejecuta bajo la normativa turística, marítima y ambiental de la República de Panamá (ATP, MiAMBIENTE, AMP), manteniendo contabilidad auditada, segregación jurídica de actividades reguladas y protocolos internacionales de debida diligencia (<span class="italic">KYC / AML / Source of Wealth</span>) para la admisión de socios del club.',
+        sec4Eyebrow: 'Sección IV',
+        sec4Heading: 'Índice de Respaldo Documental Adjunto (<span class="italic">Compliance Annexes</span>)',
+        sec4IntroPara: 'Se adjuntan al presente memorándum los siguientes soportes legales, societarios y transaccionales para verificación del equipo de Banca Privada y Cumplimiento Normativo de J.P. Morgan:',
+        annex1Text: '<span class="font-semibold text-navy-900">Anexo 1 — Mandato de Intermediación y Registro Corporativo de Propfastinvest Group Ltd:</span> <span class="text-slateink-600">Contrato de mandato/intermediación suscrito con la sociedad norteamericana, <span class="italic">Certificate of Incorporation</span> en Companies House (Londres, Reino Unido), identificación de directores/UBOs y factura/liquidación de honorarios.</span>',
+        annex2Text: '<span class="font-semibold text-navy-900">Anexo 2 — Documentación Societaria y UBOs de Takyma Investment Pioneer (SPV Panamá):</span> <span class="text-slateink-600">Pacto social / minuta de constitución en Panamá, certificado de vigencia, organigrama de control respecto a la matriz EE. UU., declaración certificada de Beneficiarios Finales (<span class="italic">UBOs</span>) y datos de apertura bancaria en Panamá.</span>',
+        footerDeclarationPara: '<strong>Declaración del Titular:</strong> La información contenida en este memorándum refleja fielmente la estructura operativa, patrimonial y financiera del proyecto EcoResort La Porcada a la fecha de emisión, y se presenta exclusivamente a efectos de debida diligencia bancaria y acreditación de destino de fondos.',
+        toastPrefix: 'Actualizado',
+        toastCapex: 'CAPEX',
+        toastRevenue: 'Ingresos Brutos',
+        toastCoverage: 'Cobertura',
+        fields: {
+          dateDefault: { es: 'Noviembre 2026', en: 'November 2026' },
+          usParentPlaceholder: { es: '[Razón Social Sociedad Matriz EE. UU., LLC / Inc.]', en: '[US Parent Company Legal Name, LLC / Inc.]' },
+          spvStatusPlaceholder: { es: '(Sociedad Vehículo en Panamá — en constitución / constituida)', en: '(Panama Special Purpose Vehicle — in formation / incorporated)' },
+          membershipTermsPlaceholder: { es: 'tramos de admisión / acceso exclusivo', en: 'admission tranches / exclusive access' },
+          node1TitlePlaceholder: { es: '[Sociedad Matriz EE. UU.]', en: '[US Parent Company]' },
+          node3RucPlaceholder: { es: '[En trámite / N.º]', en: '[In progress / No.]' },
+          node4BankPlaceholder: { es: '[Banco Corresponsal Panamá]', en: '[Correspondent Bank Panama]' },
+          signatoryNamePlaceholder: { es: '[Nombre y Apellidos del Firmante]', en: '[Authorized Signatory Full Name]' },
+          signatoryRolePlaceholder: { es: 'Representante Autorizado / Titular', en: 'Authorized Representative / Principal' },
+          signatoryEntityPlaceholder: { es: '[Sociedad Promotora]', en: '[Sponsoring Entity]' },
+        },
+      },
+      en: {
+        htmlLang: 'en',
+        toggleLabel: 'EN / ES',
+        toggleAria: 'Switch language between English and Spanish',
+        modeBadge: 'Editing & Banking Export Mode',
+        modeHelperPrefix: 'Click any shaded field (',
+        editableHint: 'editable text',
+        modeHelperSuffix: ') to complete exact amounts and corporate details before exporting to PDF.',
+        recalcBtn: 'Recalculate Tranches',
+        printBtn: 'Print / Save PDF',
+        closeBtn: 'Close',
+        confidentialBanner: 'Confidential — Private Banking & Compliance Documentation',
+        refLabel: 'Dossier Ref.:',
+        dateLabel: 'Date:',
+        docTitle: 'EXECUTIVE PROJECT & USE OF FUNDS MEMORANDUM',
+        docSubtitle: 'EcoResort La Porcada — Gulf of Chiriquí, Republic of Panama',
+        docPurpose: 'Document purpose: Verification of use of funds (<span class="italic">Purpose of Payment / Capital Deployment</span>) for a proprietary capital transfer from J.P. Morgan Private Bank to a corporate investment vehicle in the Republic of Panama.',
+        metaSponsorLabel: 'Sponsor / Parent Entity (US)',
+        metaSponsorSuffix: 'Holder of funds',
+        metaOriginBankLabel: 'Originating Financial Institution',
+        metaOriginBankValue: 'J.P. Morgan Private Bank (USA)',
+        metaAccountPrefix: 'Account No.',
+        metaSpvLabel: 'Acquiring SPV in Panama',
+        metaIntermediaryLabel: 'Intermediary / Acquisition Mandatary',
+        metaIntermediaryDesc: '(London, United Kingdom) — Mandatary of the US parent entity negotiating with current island owners',
+        metaAssetLabel: 'Target Acquisition Asset',
+        metaAssetValue: 'Isla La Porcada (Gulf of Chiriquí, Panama) — <strong>347 Hectares</strong> to be acquired in fee simple (<span class="italic">Fee Simple</span>)',
+        metaNatureLabel: 'Nature of Transaction',
+        metaNatureValue: 'Island land acquisition via SPV (<span class="italic">SPA / Escrow</span>) and phased proprietary capital deployment (<span class="italic">CAPEX</span>) for Phase 1',
+        sec1Eyebrow: 'Section I',
+        sec1Heading: 'Executive Project & Transaction Summary',
+        sec1SummaryPara: 'This transaction covers the <strong>acquisition and comprehensive development of Isla La Porcada</strong>, a <strong>347-hectare</strong> private island in the Gulf of Chiriquí, Pacific coast of the Republic of Panama, to develop the low-density sustainable resort-residential complex and private club <strong>EcoResort La Porcada</strong>. The real estate acquisition is structured through the Panamanian special purpose vehicle <strong>Takyma Investment Pioneer</strong> (owned/controlled by the US parent company), with <strong>Propfastinvest Group Ltd</strong> (headquartered in London, United Kingdom) acting as authorized intermediary and mandatary in direct negotiations with the island’s current owners.',
+        pillar1Title: '1. Water & Food Self-Sufficiency',
+        pillar1Desc: 'Autonomous supply backed by a natural freshwater source (on-island spring), internal agricultural production with a 300-head cattle herd, organic farming, and controlled artisanal fishing in adjacent waters, reducing external logistics reliance.',
+        pillar2Title: '2. Clean Energy & Seismic Engineering',
+        pillar2Desc: 'Hybrid microgrid (solar PV generation, wind support, and BESS battery storage) paired with lightweight high-seismic-resistance modular construction (cross-laminated timber CLT, galvanized steel, and marine epoxy coatings).',
+        pillar3Title: '3. Longevity & Private Executive Environment',
+        pillar3Desc: 'Dedicated preventive medicine, holistic wellness, and an executive business center reserved exclusively for members, equipped with redundant satellite and fiber connectivity, comprehensive security, and dedicated maritime and air logistics.',
+        pillar4Title: '4. Hybrid Business Model (Club + Residential)',
+        pillar4Desc: 'Model anchored by private club memberships (initiation fee and annual maintenance dues supporting CAPEX and OPEX coverage) complemented by a curated inventory of low-footprint foundational residential villas.',
+        sec2Eyebrow: 'Section II',
+        sec2Heading: 'Financial Summary & Use of Funds Schedule',
+        sec2Subnote: 'Executive Extract — Chapter 03 Model (Expanded ROE)',
+        kpiCapexLabel: 'Total Planned CAPEX',
+        kpiCapexSub: 'USD 739 MM · Self-Funded',
+        kpiVillasLabelSuffix: 'Shoreline Villas',
+        kpiVillasSub: '$25 MM/u · Active waiting list',
+        kpiMembershipsLabel: 'Membership Revenue',
+        kpiMembershipsSub: 'USD 1,250 MM · Private club',
+        kpiGrossLabel: 'Combined Gross Revenue',
+        kpiCoveragePrefix: 'Gross coverage vs. CAPEX:',
+        pipelineHeading: 'Commercial Pipeline, Cash Generation & CAPEX Coverage',
+        pipelineHelper: 'Editable figures in USD · Automatic recalculation',
+        thPipelineSource: 'Revenue Source / Pipeline',
+        thPipelineStructure: 'Structure / Commercial Status',
+        thPipelineRevenue: 'Gross Revenue (USD)',
+        thPipelinePct: '% Revenue',
+        rowVillasPrefix: 'Sale of',
+        rowVillasSuffix: 'Shoreline Villas',
+        rowVillasDescPrefix: 'Indicative unit price of',
+        rowVillasDescSuffix: '($25 MM) · <strong>Active waiting list</strong> of prospective buyers',
+        rowMembershipsTitle: 'Club Membership Program',
+        rowMembershipsDescPrefix: 'Membership fees/contributions',
+        rowMembershipsDescSuffix: 'allocated to fund development and operational sustainability',
+        totalRevenueLabel: 'Total Projected Gross Revenue (Villas + Memberships)',
+        grossSurplusLabelPrefix: 'Indicative Gross Surplus Over Planned CAPEX',
+        coverageSuffix: 'CAPEX',
+        tranchesIntroPara: '<strong>Capital Deployment Breakdown (<span class="italic">Use of Funds / Tranches</span> — Total CAPEX USD 739 MM):</strong> Transfers from J.P. Morgan Private Bank to the project account in Panama will be executed against verifiable milestones, technical certifications, and construction contracts:',
+        thTranchePhase: 'Tranche / Phase',
+        thTranchePurpose: 'Specific Use of Funds',
+        thTrancheWindow: 'Estimated Window',
+        thTrancheAmount: 'Amount (USD)',
+        thTranchePct: '% Share',
+        tranche1Title: 'Tranche 1',
+        tranche1Sub: 'Acquisition & Closing',
+        tranche1Desc: '<strong>Acquisition of 347 ha & SPV Formation:</strong> Purchase disbursement (<span class="italic">SPA / Escrow</span>) to current owners for title in the name of <strong>Takyma Investment Pioneer</strong>, contractual intermediary fees (<strong>Propfastinvest Group Ltd</strong>), registry costs, initial permits, and detailed engineering.',
+        tranche2Title: 'Tranche 2',
+        tranche2Sub: 'Core Infrastructure',
+        tranche2Desc: '<strong>Critical Infrastructure & Self-Sufficiency:</strong> Hybrid microgrid (solar PV + wind + BESS), water purification and spring capture system, service pier/marina, internal roads, and agricultural facilities.',
+        tranche3Title: 'Tranche 3',
+        tranche3Sub: 'Phase 1 Construction',
+        tranche3Desc: '<strong>Private Club, Longevity & 50 Shoreline Villas:</strong> Modular CLT/steel fabrication and installation, longevity and wellness center, executive facilities, FF&amp;E outfitting, and construction of the 50 shoreline villas ($25 MM/u · waiting list).',
+        tranche4Title: 'Reserve',
+        tranche4Sub: 'Contingency',
+        tranche4Desc: '<strong>Technical Contingency & Initial Working Capital:</strong> Reserve buffer for island construction variances, builder’s risk/insurance, and operational launch (<span class="italic">pre-opening OPEX</span>).',
+        tranchesTotalLabel: 'Total Planned Project CAPEX (USD)',
+        coverageNoteBox: '<strong>CAPEX Coverage, Commercial Pipeline & OPEX Note:</strong> With planned CAPEX of <strong>USD 739 MM</strong> against <strong>USD 1,250 MM</strong> in projected sales of 50 shoreline villas (at USD 25 MM per unit, with an <strong>active waiting list</strong>) and an additional <strong>USD 1,250 MM</strong> from memberships (USD 2,500 MM combined gross), the project carries a substantial gross cushion over initial investment without requiring external bank debt. Annual maintenance dues and autonomous operations cover recurring island operating expenses (<span class="italic">OPEX</span>) across staffing, power, security, and agriculture, mitigating seasonality.',
+        sec3Eyebrow: 'Section III',
+        sec3Heading: 'Corporate Architecture, Funds Flow & Governance (US · London · Panama)',
+        node1Eyebrow: '1. Parent & Origin (US)',
+        node1Desc: 'Proprietary funds held at <strong>J.P. Morgan Private Bank</strong> (UBOs disclosed)',
+        node2Eyebrow: '2. Intermediary (London)',
+        node2Desc: 'Mandatary of the US parent negotiating the SPA with current sellers',
+        node3Eyebrow: '3. Receiving SPV (Panama)',
+        node3RucPrefix: 'RUC/Folio:',
+        node3DescSuffix: 'Acquiring entity for the 347 ha and CAPEX recipient',
+        node4Eyebrow: '4. Destination & Escrow',
+        node4Title: 'SPV / Escrow Account Panama',
+        node4BankPrefix: 'Bank:',
+        node4DescSuffix: 'Seller SPA settlement + Phase 1 CAPEX',
+        flowTracePara: '<strong>Role Delineation & Funds Flow Traceability:</strong> Funds originate directly from the US parent company’s J.P. Morgan account toward (i) the escrow account (<span class="italic">Escrow Account</span>) or corporate bank account in Panama of acquiring SPV <strong>Takyma Investment Pioneer</strong> to settle the sale and purchase price (<span class="italic">SPA</span>) directly in favor of the current registered owners of the 347 hectares, and (ii) documented intermediary fees payable to <strong>Propfastinvest Group Ltd</strong> (London, United Kingdom) pursuant to its mandate/intermediary agreement.',
+        governanceAmlPara: '<strong>Governance, UBOs & AML/KYC Standards:</strong> Both the US parent company and Panamanian SPV <strong>Takyma Investment Pioneer</strong> share a Beneficial Ownership (<span class="italic">UBOs</span>) structure fully identified and verified with J.P. Morgan. Development proceeds under the tourism, maritime, and environmental laws of the Republic of Panama (ATP, MiAMBIENTE, AMP), maintaining audited accounting, legal segregation of regulated activities, and international due diligence protocols (<span class="italic">KYC / AML / Source of Wealth</span>) for club member admission.',
+        sec4Eyebrow: 'Section IV',
+        sec4Heading: 'Index of Attached Supporting Documentation (<span class="italic">Compliance Annexes</span>)',
+        sec4IntroPara: 'The following legal, corporate, and transactional records are attached to this memorandum for verification by J.P. Morgan’s Private Banking and Compliance teams:',
+        annex1Text: '<span class="font-semibold text-navy-900">Annex 1 — Intermediary Mandate & Corporate Registry of Propfastinvest Group Ltd:</span> <span class="text-slateink-600">Mandate/intermediary agreement executed with the US company, <span class="italic">Certificate of Incorporation</span> at Companies House (London, United Kingdom), director/UBO identification, and fee invoice/settlement statement.</span>',
+        annex2Text: '<span class="font-semibold text-navy-900">Annex 2 — Corporate Documentation & UBOs of Takyma Investment Pioneer (Panama SPV):</span> <span class="text-slateink-600">Articles of incorporation / public deed in Panama, certificate of good standing, control chart relative to the US parent, certified Beneficial Ownership (<span class="italic">UBOs</span>) declaration, and Panama bank onboarding details.</span>',
+        footerDeclarationPara: '<strong>Principal Declaration:</strong> The information contained in this memorandum accurately reflects the operational, asset, and financial structure of the EcoResort La Porcada project as of the issue date, and is submitted solely for bank due diligence and verification of use of funds.',
+        toastPrefix: 'Updated',
+        toastCapex: 'CAPEX',
+        toastRevenue: 'Gross Revenue',
+        toastCoverage: 'Coverage',
+        fields: {
+          dateDefault: { es: 'Noviembre 2026', en: 'November 2026' },
+          usParentPlaceholder: { es: '[Razón Social Sociedad Matriz EE. UU., LLC / Inc.]', en: '[US Parent Company Legal Name, LLC / Inc.]' },
+          spvStatusPlaceholder: { es: '(Sociedad Vehículo en Panamá — en constitución / constituida)', en: '(Panama Special Purpose Vehicle — in formation / incorporated)' },
+          membershipTermsPlaceholder: { es: 'tramos de admisión / acceso exclusivo', en: 'admission tranches / exclusive access' },
+          node1TitlePlaceholder: { es: '[Sociedad Matriz EE. UU.]', en: '[US Parent Company]' },
+          node3RucPlaceholder: { es: '[En trámite / N.º]', en: '[In progress / No.]' },
+          node4BankPlaceholder: { es: '[Banco Corresponsal Panamá]', en: '[Correspondent Bank Panama]' },
+          signatoryNamePlaceholder: { es: '[Nombre y Apellidos del Firmante]', en: '[Authorized Signatory Full Name]' },
+          signatoryRolePlaceholder: { es: 'Representante Autorizado / Titular', en: 'Authorized Representative / Principal' },
+          signatoryEntityPlaceholder: { es: '[Sociedad Promotora]', en: '[Sponsoring Entity]' },
+        },
+      },
+    };
+
+    // Sincroniza automáticamente el subtotal de villas (cantidad × precio unitario) y la tarjeta KPI
+    function syncVillasSubtotal() {
+      const countEl = document.getElementById('villasCountInput');
+      const unitEl = document.getElementById('villasUnitPriceInput');
+      const totalEl = document.getElementById('villasTotalInput');
+      if (!countEl || !unitEl || !totalEl) return;
+
+      const count = parseInt(countEl.textContent.replace(/[^0-9]/g, ''), 10) || 0;
+      const unitPrice = parseInt(unitEl.textContent.replace(/[^0-9]/g, ''), 10) || 0;
+
+      countEl.textContent = count.toLocaleString('en-US');
+      unitEl.textContent = unitPrice.toLocaleString('en-US');
+      totalEl.textContent = (count * unitPrice).toLocaleString('en-US');
+
+      recalculateTranches(true);
+    }
+
+    // Aplica el idioma seleccionado ('es' o 'en') conservando los textos editados por el usuario
+    function applyLanguage(lang) {
+      const targetLang = lang === 'en' ? 'en' : 'es';
+      const prevLang = currentLang;
+      const dict = i18n[targetLang];
+      const prevDict = i18n[prevLang];
+
+      currentLang = targetLang;
+      document.documentElement.lang = dict.htmlLang;
+
+      const toggleBtn = document.getElementById('langToggleBtn');
+      if (toggleBtn) {
+        toggleBtn.setAttribute('aria-label', dict.toggleAria);
+      }
+
+      const setHtml = (id, html) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = html;
+      };
+
+      const setText = (id, text) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      };
+
+      setText('langToggleLabel', dict.toggleLabel);
+      setText('modeBadgeText', dict.modeBadge);
+      setHtml(
+        'modeHelperText',
+        `${dict.modeHelperPrefix}<span id="editableHintInline" class="underline decoration-dotted text-gold-200">${dict.editableHint}</span>${dict.modeHelperSuffix}`
+      );
+      setText('recalcBtn', dict.recalcBtn);
+      setText('printBtnLabel', dict.printBtn);
+      setText('closeToastBtn', dict.closeBtn);
+
+      setText('confidentialBanner', dict.confidentialBanner);
+      setText('refLabelText', dict.refLabel);
+      setText('dateLabelText', dict.dateLabel);
+      setText('docTitle', dict.docTitle);
+      setText('docSubtitle', dict.docSubtitle);
+      setHtml('docPurposeText', dict.docPurpose);
+
+      setText('metaSponsorLabel', dict.metaSponsorLabel);
+      setText('metaSponsorSuffix', dict.metaSponsorSuffix);
+      setText('metaOriginBankLabel', dict.metaOriginBankLabel);
+      setText('metaOriginBankValue', dict.metaOriginBankValue);
+      setText('metaAccountPrefix', dict.metaAccountPrefix);
+      setText('metaSpvLabel', dict.metaSpvLabel);
+      setText('metaIntermediaryLabel', dict.metaIntermediaryLabel);
+      setText('metaIntermediaryDesc', dict.metaIntermediaryDesc);
+      setText('metaAssetLabel', dict.metaAssetLabel);
+      setHtml('metaAssetValue', dict.metaAssetValue);
+      setText('metaNatureLabel', dict.metaNatureLabel);
+      setHtml('metaNatureValue', dict.metaNatureValue);
+
+      setText('sec1Eyebrow', dict.sec1Eyebrow);
+      setText('sec1Heading', dict.sec1Heading);
+      setHtml('sec1SummaryPara', dict.sec1SummaryPara);
+
+      setText('pillar1Title', dict.pillar1Title);
+      setText('pillar1Desc', dict.pillar1Desc);
+      setText('pillar2Title', dict.pillar2Title);
+      setText('pillar2Desc', dict.pillar2Desc);
+      setText('pillar3Title', dict.pillar3Title);
+      setText('pillar3Desc', dict.pillar3Desc);
+      setText('pillar4Title', dict.pillar4Title);
+      setText('pillar4Desc', dict.pillar4Desc);
+
+      setText('sec2Eyebrow', dict.sec2Eyebrow);
+      setText('sec2Heading', dict.sec2Heading);
+      setText('sec2Subnote', dict.sec2Subnote);
+
+      setText('kpiCapexLabel', dict.kpiCapexLabel);
+      setText('kpiCapexSub', dict.kpiCapexSub);
+      setText('kpiVillasSub', dict.kpiVillasSub);
+      setText('kpiMembershipsLabel', dict.kpiMembershipsLabel);
+      setText('kpiMembershipsSub', dict.kpiMembershipsSub);
+      setText('kpiGrossLabel', dict.kpiGrossLabel);
+      setText('kpiCoveragePrefix', dict.kpiCoveragePrefix);
+
+      setText('pipelineHeading', dict.pipelineHeading);
+      setText('pipelineHelper', dict.pipelineHelper);
+      setText('thPipelineSource', dict.thPipelineSource);
+      setText('thPipelineStructure', dict.thPipelineStructure);
+      setText('thPipelineRevenue', dict.thPipelineRevenue);
+      setText('thPipelinePct', dict.thPipelinePct);
+
+      setText('rowVillasPrefix', dict.rowVillasPrefix);
+      setText('rowVillasSuffix', dict.rowVillasSuffix);
+      setText('rowVillasDescPrefix', dict.rowVillasDescPrefix);
+      setHtml('rowVillasDescSuffix', dict.rowVillasDescSuffix);
+      setText('rowMembershipsTitle', dict.rowMembershipsTitle);
+      setText('rowMembershipsDescPrefix', dict.rowMembershipsDescPrefix);
+      setText('rowMembershipsDescSuffix', dict.rowMembershipsDescSuffix);
+      setText('totalRevenueLabel', dict.totalRevenueLabel);
+      setText('grossSurplusLabelPrefix', dict.grossSurplusLabelPrefix);
+
+      setHtml('tranchesIntroPara', dict.tranchesIntroPara);
+      setText('thTranchePhase', dict.thTranchePhase);
+      setText('thTranchePurpose', dict.thTranchePurpose);
+      setText('thTrancheWindow', dict.thTrancheWindow);
+      setText('thTrancheAmount', dict.thTrancheAmount);
+      setText('thTranchePct', dict.thTranchePct);
+
+      setText('tranche1Title', dict.tranche1Title);
+      setText('tranche1Sub', dict.tranche1Sub);
+      setHtml('tranche1Desc', dict.tranche1Desc);
+      setText('tranche2Title', dict.tranche2Title);
+      setText('tranche2Sub', dict.tranche2Sub);
+      setHtml('tranche2Desc', dict.tranche2Desc);
+      setText('tranche3Title', dict.tranche3Title);
+      setText('tranche3Sub', dict.tranche3Sub);
+      setHtml('tranche3Desc', dict.tranche3Desc);
+      setText('tranche4Title', dict.tranche4Title);
+      setText('tranche4Sub', dict.tranche4Sub);
+      setHtml('tranche4Desc', dict.tranche4Desc);
+      setText('tranchesTotalLabel', dict.tranchesTotalLabel);
+      setHtml('coverageNoteBox', dict.coverageNoteBox);
+
+      setText('sec3Eyebrow', dict.sec3Eyebrow);
+      setText('sec3Heading', dict.sec3Heading);
+      setHtml('node1Eyebrow', dict.node1Eyebrow);
+      setHtml('node1Desc', dict.node1Desc);
+      setHtml('node2Eyebrow', dict.node2Eyebrow);
+      setText('node2Desc', dict.node2Desc);
+      setHtml('node3Eyebrow', dict.node3Eyebrow);
+      setText('node3RucPrefix', dict.node3RucPrefix);
+      setText('node3DescSuffix', dict.node3DescSuffix);
+      setHtml('node4Eyebrow', dict.node4Eyebrow);
+      setText('node4Title', dict.node4Title);
+      setText('node4BankPrefix', dict.node4BankPrefix);
+      setText('node4DescSuffix', dict.node4DescSuffix);
+      setHtml('flowTracePara', dict.flowTracePara);
+      setHtml('governanceAmlPara', dict.governanceAmlPara);
+
+      setText('sec4Eyebrow', dict.sec4Eyebrow);
+      setHtml('sec4Heading', dict.sec4Heading);
+      setText('sec4IntroPara', dict.sec4IntroPara);
+      setHtml('annex1Text', dict.annex1Text);
+      setHtml('annex2Text', dict.annex2Text);
+      setHtml('footerDeclarationPara', dict.footerDeclarationPara);
+
+      // Traducir campos editables por defecto solo si no fueron modificados por el usuario
+      const editableFields = document.querySelectorAll('[contenteditable="true"][data-i18n-field]');
+      editableFields.forEach((field) => {
+        const key = field.getAttribute('data-i18n-field');
+        const entry = dict.fields && dict.fields[key];
+        const prevEntry = prevDict.fields && prevDict.fields[key];
+        if (!entry || !prevEntry) return;
+
+        const currentTrimmed = field.textContent.trim();
+        const isUnmodifiedDefault =
+          currentTrimmed === prevEntry[prevLang].trim() ||
+          currentTrimmed === entry[targetLang].trim();
+
+        if (isUnmodifiedDefault) {
+          field.textContent = entry[targetLang];
+        }
+      });
+
+      recalculateTranches(true);
+    }
+
+    // Alterna entre Español ('es') e Inglés ('en')
+    function toggleLanguage() {
+      applyLanguage(currentLang === 'es' ? 'en' : 'es');
+    }
+
+    // Recalcula dinámicamente CAPEX por tramos, ingresos brutos (villas + membresías) y cobertura
+    function recalculateTranches(silent = false) {
+      const dict = i18n[currentLang] || i18n.es;
+      const amountElements = document.querySelectorAll('.tranche-amount');
+      const pctElements = document.querySelectorAll('.tranche-pct');
+      const amounts = [];
+      let totalCapex = 0;
+
+      amountElements.forEach((el) => {
+        const rawText = el.textContent.replace(/[^0-9]/g, '');
+        const val = parseInt(rawText, 10) || 0;
+        amounts.push(val);
+        totalCapex += val;
+        el.textContent = val.toLocaleString('en-US');
+      });
+
+      amounts.forEach((val, idx) => {
+        const pct = totalCapex > 0 ? ((val / totalCapex) * 100).toFixed(1) : '0.0';
+        if (pctElements[idx]) {
+          pctElements[idx].textContent = pct + '%';
+        }
+      });
+
+      const totalDisplay = document.getElementById('tranchesTotalDisplay');
+      if (totalDisplay) totalDisplay.textContent = '$' + totalCapex.toLocaleString('en-US');
+
+      const kpiCapexDisplay = document.getElementById('kpiCapexDisplay');
+      if (kpiCapexDisplay) kpiCapexDisplay.textContent = '$' + totalCapex.toLocaleString('en-US');
+
+      const capexRefLabel = document.getElementById('capexRefLabel');
+      if (capexRefLabel) capexRefLabel.textContent = '$' + totalCapex.toLocaleString('en-US');
+
+      // Actualizar etiqueta dinámica de número de villas en KPI
+      const countEl = document.getElementById('villasCountInput');
+      const kpiVillasLabel = document.getElementById('kpiVillasLabel');
+      if (countEl && kpiVillasLabel) {
+        const count = parseInt(countEl.textContent.replace(/[^0-9]/g, ''), 10) || 0;
+        kpiVillasLabel.textContent = `${count.toLocaleString('en-US')} ${dict.kpiVillasLabelSuffix}`;
+      }
+
+      // Calcular ingresos brutos (villas en la orilla + membresías)
+      const revElements = document.querySelectorAll('.revenue-amount');
+      const revPctElements = document.querySelectorAll('.revenue-pct');
+      const revenues = [];
+      let totalRevenue = 0;
+
+      revElements.forEach((el) => {
+        const rawRev = el.textContent.replace(/[^0-9]/g, '');
+        const revVal = parseInt(rawRev, 10) || 0;
+        revenues.push(revVal);
+        totalRevenue += revVal;
+        el.textContent = revVal.toLocaleString('en-US');
+      });
+
+      revenues.forEach((val, idx) => {
+        const rPct = totalRevenue > 0 ? ((val / totalRevenue) * 100).toFixed(1) : '0.0';
+        if (revPctElements[idx]) {
+          revPctElements[idx].textContent = rPct + '%';
+        }
+      });
+
+      if (revenues.length >= 1) {
+        const kpiVillasDisplay = document.getElementById('kpiVillasDisplay');
+        if (kpiVillasDisplay) kpiVillasDisplay.textContent = '$' + revenues[0].toLocaleString('en-US');
+      }
+
+      if (revenues.length >= 2) {
+        const kpiMembershipsDisplay = document.getElementById('kpiMembershipsDisplay');
+        if (kpiMembershipsDisplay) kpiMembershipsDisplay.textContent = '$' + revenues[1].toLocaleString('en-US');
+      }
+
+      const totalRevenueDisplay = document.getElementById('totalRevenueDisplay');
+      if (totalRevenueDisplay) totalRevenueDisplay.textContent = '$' + totalRevenue.toLocaleString('en-US');
+
+      const kpiGrossRevenueDisplay = document.getElementById('kpiGrossRevenueDisplay');
+      if (kpiGrossRevenueDisplay) kpiGrossRevenueDisplay.textContent = '$' + totalRevenue.toLocaleString('en-US');
+
+      const surplus = totalRevenue - totalCapex;
+      const grossSurplusDisplay = document.getElementById('grossSurplusDisplay');
+      if (grossSurplusDisplay) {
+        grossSurplusDisplay.textContent = (surplus < 0 ? '-$' : '$') + Math.abs(surplus).toLocaleString('en-US');
+      }
+
+      const coverageRatio = totalCapex > 0 ? (totalRevenue / totalCapex).toFixed(2) + 'x' : '0.00x';
+      const coverageRatioDisplay = document.getElementById('coverageRatioDisplay');
+      if (coverageRatioDisplay) coverageRatioDisplay.textContent = coverageRatio + ' ' + dict.coverageSuffix;
+
+      const kpiCoverageDisplay = document.getElementById('kpiCoverageDisplay');
+      if (kpiCoverageDisplay) kpiCoverageDisplay.textContent = coverageRatio;
+
+      // Mostrar notificación sutil en pantalla cuando se solicita explícitamente
+      const toast = document.getElementById('toastNotification');
+      const msg = document.getElementById('toastMessage');
+      if (!silent && toast && msg) {
+        msg.textContent =
+          `${dict.toastPrefix}: ${dict.toastCapex} = $` +
+          totalCapex.toLocaleString('en-US') +
+          ` | ${dict.toastRevenue} = $` +
+          totalRevenue.toLocaleString('en-US') +
+          ` | ${dict.toastCoverage} = ` +
+          coverageRatio +
+          '.';
+        toast.classList.remove('hidden');
+      }
+    }
+
+    // Sincronizar totales iniciales al cargar la página
+    window.addEventListener('DOMContentLoaded', () => {
+      recalculateTranches(true);
+      const toast = document.getElementById('toastNotification');
+      if (toast) toast.classList.add('hidden');
+    });
+  </script>
+</body>
+</html>
